@@ -1,10 +1,8 @@
 import { createContext, useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-// Create Context
 const AuthContext = createContext(null);
 
-// Provider Component
 export const AuthProvider = ({ children }) => {
 
   const [user, setUser] = useState(null);
@@ -13,7 +11,7 @@ export const AuthProvider = ({ children }) => {
 
   const navigate = useNavigate();
 
-  // Restore login after refresh
+  // Restore login state when page refreshes
   useEffect(() => {
 
     const storedToken = localStorage.getItem("token");
@@ -24,7 +22,7 @@ export const AuthProvider = ({ children }) => {
         setToken(storedToken);
         setUser(JSON.parse(storedUser));
       } catch (error) {
-        console.error("Error parsing user data");
+        console.error("Error restoring auth state");
         localStorage.removeItem("token");
         localStorage.removeItem("user");
       }
@@ -34,7 +32,7 @@ export const AuthProvider = ({ children }) => {
 
   }, []);
 
-  // LOGIN FUNCTION
+  // Login function
   const login = (userData, jwtToken) => {
 
     setUser(userData);
@@ -46,7 +44,7 @@ export const AuthProvider = ({ children }) => {
     navigate("/dashboard");
   };
 
-  // LOGOUT FUNCTION
+  // Logout function
   const logout = () => {
 
     setUser(null);
@@ -58,7 +56,7 @@ export const AuthProvider = ({ children }) => {
     navigate("/login");
   };
 
-  // Helper function
+  // Check authentication
   const isAuthenticated = () => {
     return !!token;
   };
@@ -79,13 +77,13 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Custom Hook
+// Custom hook
 export const useAuth = () => {
 
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
+    throw new Error("useAuth must be used inside AuthProvider");
   }
 
   return context;
